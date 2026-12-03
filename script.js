@@ -1,6 +1,7 @@
 const testWrapper = document.querySelector(".test-wrapper");
 const testArea = document.querySelector("#test-area");
-const originText = document.querySelector("#origin-text p").innerHTML;
+const originTextElement = document.querySelector("#origin-text p");
+var originText = originTextElement.innerHTML;
 const resetButton = document.querySelector("#reset");
 const theTimer = document.querySelector(".timer");
 const scoreList = document.querySelector("#score-list");
@@ -10,6 +11,23 @@ var timer = [0, 0, 0, 0];
 var interval;
 var timerRunning = false;
 var testComplete = false;
+
+// Paragraphs to pick from each time the test is reset
+// I had gemini create these paragraphs for me
+var paragraphs = [
+  "The quick brown fox jumps over the lazy dog while the sun sets behind the hills.",
+  "Learning to code takes patience, practice, and a lot of trial and error.",
+  "A good cup of coffee in the morning can make the whole day feel a little easier.",
+  "The library was quiet except for the sound of pages turning and keyboards clicking.",
+  "Every great website starts with a simple idea and a blank text editor."
+];
+
+// Pick a random paragraph from the array and show it on the page
+function newParagraph() {
+  var randomIndex = Math.floor(Math.random() * paragraphs.length);
+  originText = paragraphs[randomIndex];
+  originTextElement.innerHTML = originText;
+}
 
 // Add leading zero to numbers 9 or below (purely for aesthetics):
 function leadingZero(time) {
@@ -108,6 +126,7 @@ function reset() {
   testArea.value = "";
   theTimer.innerHTML = "00:00:00";
   testWrapper.style.borderColor = "grey";
+  newParagraph();
 }
 
 // Event listeners for keyboard input and the reset button:
@@ -115,5 +134,6 @@ testArea.addEventListener("keypress", start, false);
 testArea.addEventListener("keyup", spellCheck, false);
 resetButton.addEventListener("click", reset, false);
 
-// Show any saved scores when the page first loads
+// Show any saved scores and a random paragraph when the page first loads
 displayTopScores();
+newParagraph();
