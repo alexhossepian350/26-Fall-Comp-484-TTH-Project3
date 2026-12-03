@@ -3,11 +3,13 @@ const testArea = document.querySelector("#test-area");
 const originText = document.querySelector("#origin-text p").innerHTML;
 const resetButton = document.querySelector("#reset");
 const theTimer = document.querySelector(".timer");
+const scoreList = document.querySelector("#score-list");
 
 // Timer values: [minutes, seconds, hundredths, total hundredths]
 var timer = [0, 0, 0, 0];
 var interval;
 var timerRunning = false;
+var testComplete = false;
 
 // Add leading zero to numbers 9 or below (purely for aesthetics):
 function leadingZero(time) {
@@ -39,12 +41,50 @@ function spellCheck() {
     // Test complete: stop the timer and turn the border green
     clearInterval(interval);
     testWrapper.style.borderColor = "#0cc51b";
+
+    // Save the score only once per test
+    if (!testComplete) {
+      testComplete = true;
+      saveScore(theTimer.innerHTML);
+      displayTopScores();
+    }
   } else if (textEntered == originTextMatch) {
     // Typing correctly so far: blue border
     testWrapper.style.borderColor = "#65CCF3";
   } else {
     // Typo detected: red border
     testWrapper.style.borderColor = "#D32F2F";
+  }
+}
+
+// Get the saved top scores from localStorage (empty list if there are none yet)
+function getTopScores() {
+  var savedScores = localStorage.getItem("topScores");
+  if (savedScores === null) {
+    return [];
+  }
+  return JSON.parse(savedScores);
+}
+
+// Add a new time, keep only the 3 fastest, and save them back to localStorage
+function saveScore(newTime) {
+  var topScores = getTopScores();
+  topScores.push(newTime);
+  topScores.sort(); // "MM:SS:hh" times all have the same format, so this puts fastest first
+  topScores = topScores.slice(0, 3);
+  localStorage.setItem("topScores", JSON.stringify(topScores));
+}
+
+// Show the top scores on the page
+function displayTopScores() {
+  var topScores = getTopScores();
+  scoreList.innerHTML = "";
+
+  if (topScores.length === 0) {
+    scoreList.innerHTML = "<li>No scores yet</li>";
+  }
+  for (var i = 0; i < topScores.length; i++) {
+    scoreList.innerHTML += "<li>" + topScores[i] + "</li>";
   }
 }
 
@@ -63,6 +103,7 @@ function reset() {
   interval = null;
   timer = [0, 0, 0, 0];
   timerRunning = false;
+  testComplete = false;
 
   testArea.value = "";
   theTimer.innerHTML = "00:00:00";
@@ -73,3 +114,6 @@ function reset() {
 testArea.addEventListener("keypress", start, false);
 testArea.addEventListener("keyup", spellCheck, false);
 resetButton.addEventListener("click", reset, false);
+
+// Show any saved scores when the page first loads
+displayTopScores();
