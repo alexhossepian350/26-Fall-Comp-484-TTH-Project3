@@ -32,9 +32,19 @@ function runTimer() {
 function spellCheck() {
   var textEntered = testArea.value;
 
-  // Stop the timer once the text matches exactly
+  // The part of the origin text that should have been typed so far
+  var originTextMatch = originText.substring(0, textEntered.length);
+
   if (textEntered == originText) {
+    // Test complete: stop the timer and turn the border green
     clearInterval(interval);
+    testWrapper.style.borderColor = "#0cc51b";
+  } else if (textEntered == originTextMatch) {
+    // Typing correctly so far: blue border
+    testWrapper.style.borderColor = "#65CCF3";
+  } else {
+    // Typo detected: red border
+    testWrapper.style.borderColor = "#D32F2F";
   }
 }
 
@@ -56,6 +66,7 @@ function reset() {
 
   testArea.value = "";
   theTimer.innerHTML = "00:00:00";
+  testWrapper.style.borderColor = "grey";
 }
 
 // Event listeners for keyboard input and the reset button:
