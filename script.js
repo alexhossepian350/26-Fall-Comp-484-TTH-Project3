@@ -5,12 +5,16 @@ var originText = originTextElement.innerHTML;
 const resetButton = document.querySelector("#reset");
 const theTimer = document.querySelector(".timer");
 const scoreList = document.querySelector("#score-list");
+const wpmDisplay = document.querySelector("#wpm");
+const errorDisplay = document.querySelector("#errors");
 
 // Timer values: [minutes, seconds, hundredths, total hundredths]
 var timer = [0, 0, 0, 0];
 var interval;
 var timerRunning = false;
 var testComplete = false;
+var errorCount = 0;
+var hasError = false;
 
 // Paragraphs to pick from each time the test is reset
 // I had gemini create these paragraphs for me
@@ -46,6 +50,21 @@ function runTimer() {
   timer[0] = Math.floor((timer[3] / 100) / 60);
   timer[1] = Math.floor((timer[3] / 100) - (timer[0] * 60));
   timer[2] = Math.floor(timer[3] - (timer[1] * 100) - (timer[0] * 6000));
+
+  updateWPM();
+}
+
+// Calculate and show words per minute: (Total Characters / 5) / (Total Seconds / 60)
+function updateWPM() {
+  var totalCharacters = testArea.value.length;
+  var totalSeconds = timer[3] / 100;
+  var wpm = 0;
+
+  // Avoid dividing by zero before the timer has started
+  if (totalSeconds > 0) {
+    wpm = Math.round((totalCharacters / 5) / (totalSeconds / 60));
+  }
+  wpmDisplay.innerHTML = wpm;
 }
 
 // Match the text entered with the provided text on the page:
@@ -59,6 +78,7 @@ function spellCheck() {
     // Test complete: stop the timer and turn the border green
     clearInterval(interval);
     testWrapper.style.borderColor = "#0cc51b";
+    hasError = false;
 
     // Save the score only once per test
     if (!testComplete) {
@@ -69,9 +89,17 @@ function spellCheck() {
   } else if (textEntered == originTextMatch) {
     // Typing correctly so far: blue border
     testWrapper.style.borderColor = "#65CCF3";
+    hasError = false;
   } else {
     // Typo detected: red border
     testWrapper.style.borderColor = "#D32F2F";
+
+    // Count a new mistake only when going from correct to incorrect
+    if (!hasError) {
+      hasError = true;
+      errorCount++;
+      errorDisplay.innerHTML = errorCount;
+    }
   }
 }
 
@@ -122,8 +150,12 @@ function reset() {
   timer = [0, 0, 0, 0];
   timerRunning = false;
   testComplete = false;
+  errorCount = 0;
+  hasError = false;
 
   testArea.value = "";
+  wpmDisplay.innerHTML = 0;
+  errorDisplay.innerHTML = 0;
   theTimer.innerHTML = "00:00:00";
   testWrapper.style.borderColor = "grey";
   newParagraph();
